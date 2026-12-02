@@ -199,7 +199,14 @@ The original roadmap 1–4 is **done**, plus two extras. On `main`:
     uk-early or sor-k. Saved sets that taught `open` gain `apos` on load, so Year 1/G1 sets see no change. The
     whole-word TRICKY contractions (don't, can't, I'm) are unchanged. Quote marks around a word are stripped.
     Not done: fix-it swaps for apostrophe words, medial-ve/-se false greens (twelve, valve, else, tense, pulse:
-    the e is silent but scored as a short vowel) — **next night's top item**.
+    the e is silent but scored as a short vowel) — done 2026-12-02, item 28.
+
+28. **Silent e after a consonant: -ve / -se (2026-12-02 PR):** twelve, valve, solve, curve, nerve, else, tense,
+    sense, rinse, pulse, horse, nurse were green for SoR K / UK Reception (the final e was scored as a second
+    short vowel: tw-e-l-v-e). A consonant + -ve/-se word now drops that e from the sounds and needs `alt`
+    (hint: no English word ends in v; -se after a consonant isn't a plural). Inflections follow: solved/curved/
+    serving rebuild the base (no base ends in a bare v), and valves/pulses/horses read as base + s (so wolves is
+    now wolve + endings, not a syll split). Vowel + -ve/-se (have, give, glove, house) is unchanged.
 
 ## Product direction — delegated (Kyle, 2026-10-02)
 Kyle has handed **product direction** to the nightly maintainer: what to build, in
