@@ -1774,8 +1774,33 @@ function detectInflection(word){
   return null;
 }
 
+/* Contractions have no single-word swap, but they DO have a safe two-word one:
+   didn't -> "did not", it's -> "it is", I'll -> "I will". Only closed, unambiguous
+   forms are expanded: 's after a pronoun/question word is "is" (Sam's could be
+   possessive, so it is never expanded) and 'd is skipped (would / had). Every
+   word of the expansion is re-checked against the taught set before it's offered. */
+const CONTRACT_WHOLE = {"won't":"will not","can't":"can not","shan't":"shall not","ain't":"is not","let's":"let us"};
+const CONTRACT_S = new Set(["it","that","he","she","what","there","here","who","where","how","when","why"]);
+const CONTRACT_TAIL = {ll:"will", ve:"have", re:"are", m:"am"};
+function expandContraction(lw){
+  const w = lw.replace(/[\u2018\u2019]/g,"'");
+  if(CONTRACT_WHOLE[w]) return CONTRACT_WHOLE[w];
+  const m = w.match(/^([a-z]+)'(s|ll|ve|re|m|t)$/);
+  if(!m) return null;
+  const [, b, t] = m;
+  if(t==="t") return b.length>=3 && b.endsWith("n") ? b.slice(0,-1)+" not" : null;
+  if(t==="s") return CONTRACT_S.has(b) ? b+" is" : null;
+  if(t==="m") return b==="i" ? "I am" : null;
+  return (b==="i" ? "I" : b)+" "+CONTRACT_TAIL[t];
+}
+
 function suggestFor(word){
   const lw = word.toLowerCase();
+  const exp = expandContraction(lw);
+  if(exp){
+    const ok = exp.split(" ").every(p=>{ const r = analyseWord(p, taught); return r.cat==="ok" || r.cat==="tricky" || r.cat==="known"; });
+    return ok ? [exp] : [];
+  }
   let base = lw, ending = "";
   let cluster = FIXINDEX.get(lw);
   if(!cluster){                                  // not a base word — maybe an inflected one
@@ -2863,7 +2888,8 @@ function buildTeachPlan(amber){
 
 function applySwap(from, to){
   const esc = from.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const re = new RegExp("\\b"+esc+"\\b","gi");
+  const pat = esc.replace(/'/g,"['\u2019]");   // a curly apostrophe is the same word
+  const re = new RegExp("\\b"+pat+"\\b","gi");
   text = text.replace(re, m => /^[A-Z]/.test(m) ? to.charAt(0).toUpperCase()+to.slice(1) : to);
   if(!editor.hidden) editor.value = text;   // keep the edit box in sync if it's open
   render();

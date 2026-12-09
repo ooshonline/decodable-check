@@ -1205,6 +1205,16 @@ const SUGGEST = [
   // base-word suggestions (ending "") — unchanged behaviour, no regression
   { word: "great",   preset: "uk-early", want: ["big", "grand"] },   // giant: gi·ant is an open syllable
   { word: "big",     preset: "uk-early", want: ["grand"] },
+  // contractions: a two-word expansion, every word checked (didn't -> did not)
+  { word: "didn't",   preset: "sor-k",    want: ["did not"] },
+  { word: "it's",     preset: "uk-early", want: ["it is"] },
+  { word: "I'll",     preset: "sor-k",    want: ["I will"] },
+  { word: "isn't",    preset: "sor-k",    want: ["is not"] },
+  { word: "they've",  preset: "sor-k",    want: ["they have"] },
+  { word: "that\u2019s", preset: "sor-k",  want: ["that is"] },   // curly apostrophe
+  { word: "let's",    preset: "sor-k",    want: ["let us"] },
+  { word: "Sam's",    preset: "sor-k",    want: [] },   // could be possessive: never expanded
+  { word: "he'd",     preset: "sor-k",    want: [] },   // would / had: ambiguous
   // not in the bank (and not a bank inflection) -> no suggestions
   { word: "computer", preset: "uk-early", want: [] },
   { word: "elephant", preset: "uk-early", want: [] },

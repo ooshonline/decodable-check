@@ -235,10 +235,11 @@ for (const c of C.SUGGEST) {
   );
   // property: nothing offered that the group can't actually decode
   for (const form of got) {
-    const r = analyseWord(form, taughtSet);
+    const cats = form.split(" ").map(p => analyseWord(p, taughtSet).cat);
+    const r = { cat: cats.every(k => k === "ok" || k === "tricky" || k === "known") ? "ok" : "new" };
     check(
       `SUGGEST ok "${form}" (for "${c.word}" @ ${c.preset})`,
-      r.cat === "ok" || r.cat === "tricky",
+      r.cat === "ok",
       `offered "${form}" but it is ${r.cat} for ${c.preset}`
     );
   }
