@@ -208,6 +208,12 @@ The original roadmap 1–4 is **done**, plus two extras. On `main`:
     serving rebuild the base (no base ends in a bare v), and valves/pulses/horses read as base + s (so wolves is
     now wolve + endings, not a syll split). Vowel + -ve/-se (have, give, glove, house) is unchanged.
 
+28. **Fix-it for contractions (2026-12-09 PR):** an amber didn't/it's/I'll had "No decodable swap yet". Fix-it now
+    offers the two-word expansion ("did not", "it is", "I will", "they have", "is not", "let us") when every word
+    of it is decodable/heart/known for the group. Closed rules only: n't, 'll, 've, 're, 'm (I'm), and 's after
+    it/that/he/she/what/there/here/who/where/how/when/why. Sam's (possessive) and 'd (would/had) are never
+    expanded. The swap also matches a curly apostrophe in the text. (PR #59, -ve/-se, was still open that night.)
+
 ## Product direction — delegated (Kyle, 2026-10-02)
 Kyle has handed **product direction** to the nightly maintainer: what to build, in
 what order, and how phonics edge cases are bucketed are your calls. Record each
