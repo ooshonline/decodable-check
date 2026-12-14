@@ -345,7 +345,7 @@ const DECODABLE = [
   ["insect", ["blend", "syll"]],                                    // in·sect, but -ct is a real final blend
   ["hamster", ["blend", "rctrl", "syll"]], ["pumpkin", ["blend", "syll"]],  // run of 3: a real blend on one side
   ["monkey", ["alt", "blend", "syll", "team"]],                     // o = /ŭ/; glued "nk" /ŋk/ stays flagged
-  ["else", ["blend"]], ["rinse", ["blend"]],                // final e is silent: ls/ns is a final cluster
+  ["else", ["alt", "blend"]], ["rinse", ["alt", "blend"]],   // silent final e after a consonant (-se/-ve): alt
   ["hand", ["blend"]], ["stop", ["blend"]],                 // word-edge pairs are true blends
 
   // --- long vowels in closed syllables = alternative pronunciations (roadmap #2).
@@ -432,7 +432,16 @@ const DECODABLE = [
   //     compounds with no consonant pair between the vowels still have two syllables
   ["lunchbox", ["digraph", "syll"]], ["hotdog", ["syll"]],
   //     a silent final e is not a syllable
-  ["sense", ["blend"]], ["solve", ["blend"]], ["twelve", ["blend"]],
+  ["sense", ["alt", "blend"]], ["solve", ["alt", "blend"]], ["twelve", ["alt", "blend"]],
+  //     2026-12-02: consonant + -ve/-se hides a silent e (not magic-e): needs alt
+  ["valve", ["alt", "blend"]], ["tense", ["alt", "blend"]], ["pulse", ["alt", "blend"]],
+  ["verse", ["alt", "rctrl"]], ["horse", ["alt", "rctrl"]], ["nurse", ["alt", "rctrl"]], ["curve", ["alt", "rctrl"]],
+  ["nerve", ["alt", "rctrl"]],
+  //     inflections keep the silent e: -ed/-ing rebuild it, -s reads the base + s
+  ["solved", ["alt", "blend", "endings"]], ["curved", ["alt", "endings", "rctrl"]],
+  ["valves", ["alt", "blend", "endings"]], ["pulses", ["alt", "blend", "endings"]],
+  ["horses", ["alt", "endings", "rctrl"]], ["serving", ["alt", "endings", "rctrl"]],
+  ["glasses", ["blend", "double", "endings"]], ["buses", ["endings"]], ["swerve", ["alt", "blend", "rctrl"]], ["gulf", ["blend"]], ["bus", []],
   // --- the 2026-10-06 false greens (roadmap #2). Each was green for a group
   //     taught only blends / magic-e / r-control, but a child sounding it
   //     out letter by letter says the wrong word.
@@ -550,7 +559,7 @@ const DECODABLE = [
   ["bus", []], ["chin", ["digraph"]], ["mess", ["double"]],
   // --- 2026-10-26: u/o = /oo/ (bull, bush, wolf), a = /aw/ before l (salt, false, also) and
   //     th + magic-e (bathe, clothes) were green for CVC / Reception groups. ---
-  ["wolf", ["alt", "blend"]], ["wolves", ["alt", "blend", "syll"]], ["bull", ["alt", "double"]], ["bush", ["alt", "digraph"]],
+  ["wolf", ["alt", "blend"]], ["wolves", ["alt", "blend", "endings"]], ["bull", ["alt", "double"]], ["bush", ["alt", "digraph"]],
   ["bushes", ["alt", "digraph", "endings"]], ["bullet", ["alt", "double"]], ["pudding", ["alt", "double", "endings"]],
   ["salt", ["alt", "blend"]], ["halt", ["alt", "blend"]], ["false", ["alt", "blend"]],
   ["bathe", ["magice", "digraph"]], ["tithe", ["magice", "digraph"]], ["clothes", ["magice", "digraph", "blend", "endings"]],
@@ -763,7 +772,7 @@ const NEEDS_SKILL = [
   ["dentist", "cvc", ["blend", "syll"]],
   ["insect", "cvc", ["blend", "syll"]],
   ["pumpkin", "cvc", ["blend", "syll"]],
-  ["else", "cvc", ["blend"]],
+  ["else", "cvc", ["alt", "blend"]],
   // "Two-syllable words" (syll) is its own skill: a CVC group (or SoR
   // Kindergarten, which teaches blends but not syllable division yet) can't
   // read a VC|CV word until it's ticked — and it never needs blends.

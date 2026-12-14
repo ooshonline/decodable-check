@@ -947,6 +947,8 @@ function analyseWord(raw, taught){
       // false green. buses/gases are the short-vowel exceptions (bus+es).
       if(/^[^aeiou]*[aeiou][sz]e$/.test(withE.replace(/qu/g, "kw")) && !SHORT_SES.has(word)){
         ending = "s";                                   // noses|s, sizes|s (magic-e + s)
+      } else if(/[bcdfghjklmnpqrtwxz][vs]e$/.test(withE) && /[aeiouy]/.test(withE.slice(0,-2))){
+        ending = "s";                                   // valves|s, curves|s, pulses|s, horses|s (silent-e base)
       } else if(base.length >= 2 && /(s|x|z|ch|sh)$/.test(base)){
         ending = "es";                                  // boxes, wishes, glasses, buses (sibilant + es)
       } else if(/[aeiou](?:th|[bcdfghjklmnpqrstvwxyz])e$/.test(withE)){
@@ -996,6 +998,7 @@ function analyseWord(raw, taught){
     if(ending==="ed" && /[^aeiou]i$/.test(core)) base = core.slice(0,-1)+"y";
     else if([core, vw.slice(0, core.length)].some(c=>/^[^aeiou]*[aeiou][bcdfgjklmnpqrstvz]$/.test(c.replace(/qu/g,"kw")))
          || /(dg|[nr]c|[rl]g)$/.test(core)
+         || /[bcdfghjklmnpqrtwxz]v$/.test(core)       // solved, curved, serving (no base ends in a bare v)
          || /.tur$/.test(core)                       // pictured, capturing (-ture)
          || (ending==="ed" && /[bcdfgkptz]l$/.test(core))) base = core+"e";
     // th is one consonant but two letters, so the test above misses it: bathing/bathed
@@ -1070,6 +1073,19 @@ function analyseWord(raw, taught){
   // greedy "ng" digraph must yield to n + soft g.
   const softGe = core.length>=3 && /ge$/.test(core) && !/dge$/.test(core);
   if(softGe && !magicE){ body = core.slice(0,-1); }
+
+  // Consonant + "-ve" / "-se" at the end (twelve, valve, solve, curve, nerve;
+  // else, tense, sense, pulse, horse, nurse): English words never end in a bare
+  // v, and a final s after l/n/r/another consonant would read as a plural, so the
+  // spelling adds a silent e. Letter by letter the e was scored as a second short
+  // vowel, so these were green for CVC-only groups (tw-e-l-v-e). The e is dropped
+  // from the sounds (it makes no sound and is not a magic e: the vowel stays
+  // short) and the word needs `alt`, an alternative spelling to know by sight.
+  let silentVSe = false;
+  if(!magicE && !softGe && core.length>=4 && /[bcdfghjklmnpqrtwxz][vs]e$/.test(core) &&
+     /[aeiouy]/.test(core.slice(0,-2))){
+    silentVSe = true; body = core.slice(0,-1);
+  }
 
   const chK = /^ch[rl]/.test(core) || [word, core, core+"e"].some(w=>CH_K.has(w));
   const need = new Set();            // required skills
@@ -1299,6 +1315,10 @@ function analyseWord(raw, taught){
   if(pairs.blend) need.add("blend");
   if(pairs.split || syl.multi) need.add("syll");
   if(consLe){ need.add("adv"); parts.push({g:leChunk, skill:"adv"}); }
+  if(silentVSe){
+    need.add("alt");
+    if(!hint){ hint = `the final e in "${raw}" is silent: no English word ends in v, and -se after a consonant isn't a plural (twelve, tense)`; hintSkill = "alt"; }
+  }
   if(magicE) need.add("magice");
   if(ending) need.add("endings");
 
