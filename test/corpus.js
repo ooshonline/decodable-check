@@ -569,6 +569,11 @@ const DECODABLE = [
   ["pizza", ["alt", "syll"]], ["pizzas", ["alt", "syll"]], ["bet", []], ["pet", []], ["spat", ["blend"]],
   // --- 2026-11-11: silent ch/b, g = /zh/, -que = /k/, accented loan words ---
   ["yacht", ["alt"]], ["debt", ["alt", "blend"]], ["genre", ["alt", "blend"]],
+  // --- 2026-12-16: a after w before r says /or/ (war, warm, swarm, dwarf), plus wad, aghast, czech, chasm, chiffon ---
+  ["war", ["alt", "rctrl"]], ["warm", ["alt", "rctrl", "blend"]], ["warn", ["alt", "rctrl", "blend"]],
+  ["ward", ["alt", "blend", "rctrl"]], ["swarm", ["alt", "rctrl", "blend"]], ["dwarf", ["alt", "rctrl", "blend"]],
+  ["warmed", ["alt", "rctrl", "blend", "endings"]], ["wad", ["alt"]], ["czech", ["alt", "digraph", "blend"]],
+  ["chasm", ["adv", "blend"]], ["chiffon", ["alt", "double"]], ["aghast", ["alt", "blend", "syll"]],
   // --- 2026-11-18: vowelless sound words (hmm, shh, ugh) and ex- = /egz/ (exam, exact) ---
   ["hmm", ["alt", "double"]], ["shh", ["alt"]], ["psst", ["alt", "double"]], ["tsk", ["alt", "blend"]],
   ["zzz", ["alt"]], ["brr", ["alt", "double"]], ["ugh", ["alt", "blend"]],
@@ -653,6 +658,8 @@ const NEEDS_SKILL = [
   ["none", "sor-g1", ["alt"]], ["league", "sor-g1", ["alt"]], ["unique", "sor-g1", ["alt"]],
   ["colour", "sor-g1", ["alt"]], ["shoe", "sor-g1", ["alt"]],
   ["bush", "sor-k", ["alt"]],
+  ["war", "sor-k", ["alt", "rctrl"]], ["warm", "uk-early", ["alt", "rctrl"]], ["swarm", "sor-k", ["alt", "rctrl"]],
+  ["aghast", "uk-early", ["alt"]], ["chasm", "sor-k", ["adv"]], ["czech", "sor-k", ["alt"]],
   ["salt", "sor-k", ["alt"]],
   ["bathe", "sor-k", ["magice"]],
   ["bathing", "uk-early", ["magice"]],

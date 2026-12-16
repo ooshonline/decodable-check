@@ -1361,7 +1361,7 @@ const SILENT_ONE = new Map([["hour",0],["honest",0],["honesty",0],["honour",0],[
   ["heir",0],["island",1],["isle",1]]);
 // ch = /k/ beyond the rule-based chr- / chl- (Christmas, chrome, chlorine)
 const CH_K = new Set(("ache echo anchor stomach chorus chord chemist chemistry chemical " +
-  "character orchestra mechanic monarch chaos scheme schedule").split(" "));
+  "character orchestra mechanic monarch chaos chasm scheme schedule").split(" "));
 // -mber words whose b IS silent (climb + er); every other mb between vowels is sounded
 const MB_SILENT = /^(climb|plumb|bomb|comb|thumb|lamb)(er|ers)$/;
 // the part that covers letter `at` of the word
@@ -1433,11 +1433,17 @@ const ALT_VOWEL = [
   ["ey", "/ā/ (grey, obey)", "grey obey prey"],
   ["o", "/ŭ/ (son, month)", "son won ton front month monkey honey money wonder wonderful monday " +
     "nothing among above glove shove oven dozen cover govern onion comfort compass sponge smother"],
-  ["a", "/ŏ/ (wash, swan)", "wash watch wasp swan swap swamp swat wand wander wallet waddle " +
+  ["a", "/ŏ/ (wash, swan)", "wash watch wasp wad wads swan swap swamp swat wand wander wallet waddle " +
     "wallow swallow squash squat squad squabble quality quantity"],
   ["o", "/oo/ (wolf, woman)", "wolf wolves woman"],
   ["u", "/oo/ (bull, bush)", "bull bully bullet bulldog bush bushy pudding puss pussy pulley " +
     "pullet cushion butcher"],
+  // a after w before r says /or/ (war, warm, swarm, dwarf): the "wa" grapheme + r was read as /wă/ + r
+  ["a", "/or/ (war, warm)", "war wars warm warmer warmest warmth warmed warming warn warned warning warnings " +
+    "ward wards warden wardens warlord warp warped wart warts swarm swarms swarmed dwarf dwarfs dwarves " +
+    "thwart thwarted award awards awarded reward rewards rewarded forward backward backwards toward towards"],
+  ["h", "silent (aghast)", "aghast"],
+  ["c", "silent (czar, czech)", "czar czars czech"],
   ["a", "/aw/ (salt, halt)", "salt malt halt false also almost always altar alter"],
   ["or", "/er/ (word, work)", "word work world worm worth worse worst worship worthy"],
   // o + consonant + silent e that says /oo/, not long o (move, lose): the final e isn't a magic e
@@ -1452,7 +1458,7 @@ const ALT_VOWEL = [
   ["ue", "/ĕ/ (guess, guest)", "guess guest guests"],
   ["u", "silent (guard, guarantee)", "guard guardian guarantee"],
   ["ss", "/sh/ (issue, tissue)", "issue tissue"],
-  ["ch", "/sh/ (machine, chef)", "machine chef chute parachute brochure"],
+  ["ch", "/sh/ (machine, chef)", "machine chef chute parachute brochure chiffon chauffeur"],
   // loan words (2026-10-28): a final i that says /ē/, a final a that says /ah/, a French -et
   // that says /ā/ with a silent t, and zz = /ts/. Each sounded out is a plain CVC / blend word
   ["i", "/ē/ (ski, taxi)", "ski skis taxi taxis spaghetti confetti safari broccoli salami khaki"],
