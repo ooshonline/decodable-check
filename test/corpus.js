@@ -578,6 +578,10 @@ const DECODABLE = [
   ["gem", ["alt"]], ["pro", ["blend", "open"]], ["hi", ["open"]],
   ["gene", ["alt", "magice"]], ["create", ["blend", "magice", "team"]], ["breaking", ["alt", "blend", "endings"]],
   ["kayaking", ["team", "syll", "endings"]], ["wildlife", ["alt", "blend", "syll", "magice"]],
+  // compounds read through used to find a false "ew" (side·walk) or miss the magic e
+  ["sidewalk", ["alt", "syll", "magice"]], ["likewise", ["syll", "magice"]], ["makeup", ["syll", "magice"]],
+  ["baseballs", ["alt", "double", "syll", "magice", "endings"]], ["rosebud", ["syll", "magice"]],
+  ["hopelessness", ["double", "syll", "magice"]],
   ["war", ["alt", "rctrl"]], ["warm", ["alt", "rctrl", "blend"]], ["warn", ["alt", "rctrl", "blend"]],
   ["ward", ["alt", "blend", "rctrl"]], ["swarm", ["alt", "rctrl", "blend"]], ["dwarf", ["alt", "rctrl", "blend"]],
   ["warmed", ["alt", "rctrl", "blend", "endings"]], ["wad", ["alt"]], ["czech", ["alt", "digraph", "blend"]],

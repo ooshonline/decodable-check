@@ -1389,23 +1389,28 @@ function analyseWord(raw, taught){
    is as silent as it is in like or home. Read straight through it was sounded
    as an extra short vowel, so these were green for groups never taught
    magic-e. Each half is analysed on its own and the needs are added together. */
-const E_SUFFIX = /^((?:[a-z]*[^aeiou]|qu)?[aiou](?:th|[bcdfgklmnpstvz])e)(ly|ty|ment|ful|less|ness)(s?)$/;
-const SUFFIX_NEEDS = {ly:["team"], ty:["team"], ment:["blend"], ful:[], less:["double"], ness:["double"]};
+const E_SUFFIX = /^((?:[a-z]*[^aeiou]|qu)?[aiou](?:th|[bcdfgklmnpstvz])e)(ly|ty|ment|ful|less|ness|fulness|lessness)(s?)$/;
+const SUFFIX_NEEDS = {ly:["team"], ty:["team"], ment:["blend"], ful:[], less:["double"], ness:["double"],
+  fulness:["double"], lessness:["double"]};
 const E_COMPOUND = new RegExp("^(wild|home|base|safe|fire|life|side|time|game|lake|gate|shoe|note|name|cake|nose|place|space|snake|some)" +
-  "(life|work|works|ball|room|made|sick|land|town|time|times|line|man|men|boat|way|ways|wood|fly|flies|board|less|coming|place|table|yard)$");
+  "(life|work|works|ball|room|made|sick|land|town|time|times|line|man|men|boat|way|ways|wood|fly|flies|board|less|coming|place|table|yard)(s?)$");
+// More of the same, listed whole: read straight through, side·walk and like·wise
+// found a false "ew" across the join.
+const E_SPLIT = /^(side|cake)(walk)(s?)$|^(like)(wise)()$|^(frame)(work)(s?)$|^(make)(up)()$|^(skate)(board)(s?)$|^(whole)(sale)()$|^(life)(style)(s?)$|^(snake)(bite)(s?)$|^(rose)(bud)(s?)$|^(gate)(post)(s?)$/;
 function joinedParts(word, taught){
   let halves = null, extra = [], tail = "";
-  let m = word.match(E_COMPOUND);
-  if(m) halves = [m[1], m[2]];
+  const split = word.match(E_SPLIT);
+  let m = split ? split.filter(x=>x!==undefined) : word.match(E_COMPOUND);
+  if(m){ halves = [m[1], m[2]]; if(m[3]){ extra = ["endings"]; tail = m[3]; } }
   else if((m = word.match(E_SUFFIX))){
     halves = [m[1]]; extra = SUFFIX_NEEDS[m[2]]; tail = m[2] + m[3];
   }
   if(!halves) return null;
   const res = halves.map(h=>analyseWord(h, taught));
   // a suffix only counts when the stem really is a magic-e word
-  if(tail && !res[0].magicE) return null;
+  if(halves.length===1 && !res[0].magicE) return null;
   const need = new Set(["syll", ...extra]);
-  if(m[3] === "s" && tail) need.add("endings");
+  if(halves.length===1 && m[3] === "s") need.add("endings");
   const parts = [];
   res.forEach((r,i)=>{
     (r.need||[]).forEach(n=>need.add(n));
