@@ -280,8 +280,8 @@ const DECODABLE = [
   //     A medial y AFTER an earlier vowel closes that syllable (every·thing,
   //     any·way, ba·by·sit, la·dy·bird) — final y's /ē/, so final y's `team`
   //     bucket. This keeps compounds exactly as decodable as their head word.
-  ["everything", ["digraph", "endings", "open", "rctrl", "syll", "team"]], ["anyway", ["open", "syll", "team"]],
-  ["anybody", ["open", "syll", "team"]], ["everybody", ["open", "rctrl", "syll", "team"]],
+  ["everything", ["digraph", "endings", "open", "rctrl", "syll", "team"]], ["anyway", ["alt", "syll", "team"]],
+  ["anybody", ["alt", "open", "syll", "team"]], ["everybody", ["open", "rctrl", "syll", "team"]],
   ["babysit", ["open", "syll", "team"]], ["ladybird", ["open", "rctrl", "syll", "team"]],
   //     guards — consonant y (before a vowel) and vowel-team y are untouched:
   ["yak", []], ["yell", ["double"]], ["crayon", ["blend", "syll", "team"]],
@@ -570,12 +570,18 @@ const DECODABLE = [
   // --- 2026-11-11: silent ch/b, g = /zh/, -que = /k/, accented loan words ---
   ["yacht", ["alt"]], ["debt", ["alt", "blend"]], ["genre", ["alt", "blend"]],
   // --- 2026-12-16: a after w before r says /or/ (war, warm, swarm, dwarf), plus wad, aghast, czech, chasm, chiffon ---
+  // --- 2026-12-23 dictionary sweep ---
+  ["likely", ["syll", "team", "magice"]], ["safety", ["syll", "team", "magice"]],
+  ["statement", ["syll", "blend", "magice"]], ["useful", ["syll", "magice"]], ["homeless", ["syll", "double", "magice"]],
+  ["included", ["blend", "syll", "magice", "endings"]], ["described", ["blend", "syll", "magice", "endings"]],
+  ["completed", ["blend", "syll", "magice", "endings"]],
+  ["gem", ["alt"]], ["pro", ["blend", "open"]], ["hi", ["open"]],
   ["war", ["alt", "rctrl"]], ["warm", ["alt", "rctrl", "blend"]], ["warn", ["alt", "rctrl", "blend"]],
   ["ward", ["alt", "blend", "rctrl"]], ["swarm", ["alt", "rctrl", "blend"]], ["dwarf", ["alt", "rctrl", "blend"]],
   ["warmed", ["alt", "rctrl", "blend", "endings"]], ["wad", ["alt"]], ["czech", ["alt", "digraph", "blend"]],
   ["chasm", ["adv", "blend"]], ["chiffon", ["alt", "double"]], ["aghast", ["alt", "blend", "syll"]],
   // --- 2026-11-18: vowelless sound words (hmm, shh, ugh) and ex- = /egz/ (exam, exact) ---
-  ["hmm", ["alt", "double"]], ["shh", ["alt"]], ["psst", ["alt", "double"]], ["tsk", ["alt", "blend"]],
+  ["hmm", ["alt", "double"]], ["shh", ["alt"]], ["psst", ["alt", "double"]], ["tsk", ["alt"]],
   ["zzz", ["alt"]], ["brr", ["alt", "double"]], ["ugh", ["alt", "blend"]],
   ["exam", ["alt", "syll"]], ["exact", ["alt", "blend", "syll"]], ["exist", ["alt", "blend", "syll"]],
   ["plaque", ["alt", "blend"]], ["cheque", ["alt", "digraph"]], ["café", ["alt"]],
@@ -587,7 +593,7 @@ const DECODABLE = [
   // --- 2026-11-04: th base rebuild: bathing/bathed (bathe), clothed (clothe) were short-vowel words ---
   ["bathing", ["magice", "digraph", "endings"]], ["bathed", ["magice", "digraph", "endings"]],
   ["clothed", ["magice", "digraph", "blend", "endings"]], ["lathed", ["magice", "digraph", "endings"]],
-  ["clothing", ["digraph", "blend", "endings"]], ["bath", ["digraph"]], ["cloth", ["digraph", "blend"]],
+  ["clothing", ["alt", "blend", "digraph", "endings"]], ["bath", ["digraph"]], ["cloth", ["digraph", "blend"]],
   ["son", ["alt"]], ["won", ["alt"]], ["front", ["alt", "blend"]], ["month", ["alt", "digraph"]],
   ["months", ["alt", "digraph", "endings"]], ["money", ["alt", "syll", "team"]], ["honey", ["alt", "syll", "team"]],
   ["wonder", ["alt", "rctrl", "syll"]], ["cover", ["alt", "rctrl", "syll"]], ["covered", ["alt", "endings", "rctrl", "syll"]],
@@ -1073,8 +1079,6 @@ const KNOWN_LIMITATIONS = [
   // the by-rule engine, so gem/giant are locked to current (hard-g) behaviour.
   // (gym needs BOTH onset soft g and the medial-y vowel; both are `alt`, so the
   // medial-y rule already scores it correctly and it lives in DECODABLE.)
-  { word: "gem", now: [], want: "advanced (onset soft g)", note: "onset g=/j/ unmodelled — shares its slot with get/girl/gift; scored as basic CVC" },
-  { word: "giant", now: ["blend", "open", "syll"], want: "advanced (onset soft g)", note: "onset g=/j/ unmodelled; gi·ant's open i and two syllables ARE now read" },
 
   // Consonant-le syllable (little, apple, gentle, table, purple, uncle…) is now
   // modelled as advanced code (`adv`) — see the "consonant-le syllable" block in
