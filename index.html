@@ -3081,7 +3081,22 @@ function updateReportHead(){
     `<div class="r-meta"><b>Sequence:</b> ${seqName} &nbsp;·&nbsp; <b>Generated:</b> ${date}`+
     `<div class="r-skills"><b>Skills taught:</b> ${chips}</div>${knownLine}</div>`;
 }
+
+/* Usage count for Kyle's Ribbit Pond Analytics: one tiny POST to the webstore's own
+   /api/app-event when the app runs on ribbitpond.com (same origin, so nothing leaves
+   the site; github.io sends nothing). Event names only, never the passage text. The
+   tab-session id is sessionStorage's shared rp-app-session key, owned by the webstore. */
+function rpBeacon(name){
+  try{
+    if(!/(^|\.)ribbitpond\.com$/.test(location.hostname)) return;
+    let sid=sessionStorage.getItem('rp-app-session');
+    if(!sid){ sid=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,36); sessionStorage.setItem('rp-app-session',sid); }
+    const body=JSON.stringify({name,session:sid});
+    if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/app-event',new Blob([body],{type:'application/json'})))) fetch('/api/app-event',{method:'POST',body,keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
 function printReport(){
+  rpBeacon('decodable_print_report');
   if(!editor.hidden){ text=editor.value; render(); showEdit(false); }  // always print the analysis view
   document.body.classList.remove('pupil-print');                       // the report, not a pupil copy
   updateReportHead();
@@ -3129,6 +3144,7 @@ function shareURL(){
 }
 
 function copyShareLink(){
+  rpBeacon('decodable_share_link');
   const url=shareURL();
   // keep the address bar in sync so the link is copyable even if the API fails
   try{ history.replaceState(null,"","#p="+encodeState()); }catch(e){}
@@ -3304,6 +3320,7 @@ saveBtn.onclick = ()=>{
 };
 
 function loadItem(item){
+  rpBeacon('decodable_library_open');
   text = item.text;
   taught = new Set(item.skills);
   skillList.querySelectorAll('input').forEach(inp=>{ inp.checked = taught.has(inp.dataset.id); });
@@ -3572,6 +3589,7 @@ function pupilSheetHtml(passage, title, taughtSet, seqName){
     ` · Made with Decodable Check</div>`;
 }
 function printPupilCopy(){
+  rpBeacon('decodable_print_pupil');
   if(!editor.hidden){ text = editor.value; render(); showEdit(false); }
   const preset = PRESETS.find(p=>p.id===presetSel.value);
   const seqName = preset && preset.id!=="custom" ? preset.name : "your custom skill set";
@@ -3826,6 +3844,7 @@ function closeMaker(){
 // make a passage with the current settings; returns false (and says why) on failure
 function runMaker(fromModal){
   const focus = taught.has(makerOpts.focus) ? makerOpts.focus : "";
+  rpBeacon('decodable_passage_made');
   const res = makePassage({taught, focus, theme:makerOpts.theme, sentences:MAKER_LENGTHS[makerOpts.len],
                            heart:makerOpts.heart, names:makerNames(known)});
   if(!res.ok){
@@ -3879,6 +3898,7 @@ document.getElementById('madeSaveBtn').onclick = ()=>openLibrary();
 applyTheme();
 renderKnown();
 render();
+rpBeacon('decodable_open');
 
 /* ============================================================
    Test hook — inert in the browser, used by the Node engine
