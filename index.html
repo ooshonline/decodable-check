@@ -3192,8 +3192,21 @@ function restoreFromSession(){
   taught=new Set(upgradeSkills(o.s, o.v).filter(id=>valid.has(id)));
   return true;
 }
+/* A link that only ticks skills (#taught=cvc,digraph,blend), from the Ribbit Pond
+   teacher planner. The passage a teacher was working on stays as it was. */
+function taughtFromHash(hash){
+  const m=(hash||"").match(/[#&]taught=([a-z,]+)/);
+  const ids=m ? m[1].split(",").filter(id=>Object.prototype.hasOwnProperty.call(SKILLNAME, id)) : [];
+  return ids.length ? new Set(ids) : null;
+}
 (function restoreState(){
   if(!restoreFromHash()) restoreFromSession();   // hash takes precedence over the saved session
+  const linked=taughtFromHash(location.hash);
+  if(linked){
+    taught=linked;
+    // Clear it once read, so a later refresh keeps the teacher's own changes.
+    try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  }
   skillList.querySelectorAll('input').forEach(i=>i.checked=taught.has(i.dataset.id));
   syncPresetFromTaught();
 })();
@@ -3910,7 +3923,7 @@ rpBeacon('decodable_open');
    ============================================================ */
 if (typeof module === "object" && module && module.exports) {
   module.exports = {
-    analyseWord, tokenize, computeStats, computePlan,
+    analyseWord, tokenize, computeStats, computePlan, taughtFromHash,
     inflect, detectInflection, suggestFor, upgradeSkills, SKILLS_V,
     makePassage, makerPools, makerNames, makerPlan, normCustomTheme, customThemeSize, MAKER_SAFE_FRAMES,
     libraryPayload, importLibraryData, madeThemeLabel,
