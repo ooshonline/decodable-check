@@ -1,6 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Decodable Check</title>
+<meta name="description" content="Free phonics decodability checker for teachers. Paste a passage, tick the skills your group has been taught, and see which words they can read.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E4572E'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=Andika:wght@400;700&display=swap');
 
@@ -252,6 +254,14 @@
 
   .mast-actions{display:flex;gap:10px;flex-wrap:wrap}
 
+  .words-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px 14px;
+    border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
+  .words-row[hidden]{display:none}
+  .words-row a{color:inherit;font-weight:600}
+  .words-btn{font:inherit;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);
+    border-radius:999px;padding:5px 13px;cursor:pointer}
+  .words-btn:hover{border-color:var(--accent)}
+
   /* ---- class library modal ---- */
   .modal-overlay{position:fixed;inset:0;z-index:60;background:rgba(24,27,36,.5);
     display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;overflow-y:auto;
@@ -442,7 +452,7 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{background:#fff}
     .wrap{max-width:100%;padding:0}
-    header.mast,.controls,.tabs,.editor,.tip,.toast,#printBtn,.theme-btn,.modal-overlay,.teachnext,.new-pass{display:none!important}
+    header.mast,.controls,.tabs,.editor,.tip,.toast,.words-row,#printBtn,.theme-btn,.modal-overlay,.teachnext,.new-pass{display:none!important}
     .grid{display:block}
     .bench{gap:14px}
     .panel{box-shadow:none;border:1px solid var(--line-strong);break-inside:avoid}
@@ -575,7 +585,11 @@
           <div class="item"><span class="chip" style="background:var(--new-bg)"></span>Needs an untaught skill</div>
           <div class="item"><span class="chip" style="background:var(--tricky-bg)"></span>Tricky / heart word</div>
           <div class="item" id="knownLegend" hidden><span class="chip" style="background:var(--line)"></span>Known / name</div>
-          <div class="item" style="margin-left:auto;font-style:italic">Hover a word to see why</div>
+          <div class="item" style="margin-left:auto;font-style:italic">Hover or tap a word to see why</div>
+        </div>
+        <div class="words-row" id="wordsRow" hidden>
+          <button type="button" class="words-btn" id="copyWordsBtn">Copy decodable words</button>
+          <span>Then make games from this word list in <a href="/wordlist-wonders/" target="_blank" rel="noopener">Wordlist Wonders</a>.</span>
         </div>
       </div>
 
@@ -2838,6 +2852,7 @@ function render(){
     }
   }
   updateScore(ok,nw,tr,kn);
+  document.getElementById('wordsRow').hidden = !ok;
   buildFixit(amber);
   buildTeachNext(amber);
   buildTeachPlan(amber);
@@ -3288,6 +3303,25 @@ function fallbackCopy(url,ok){
   showToast("Couldn't auto-copy — the link is now in your address bar to copy.", true);
 }
 document.getElementById('shareBtn').onclick=copyShareLink;
+
+/* the green words, once each, one per line: a practice list to paste elsewhere */
+function decodableWords(){
+  return [...new Set([...reader.querySelectorAll('.w.ok')].map(el=>el.textContent.toLowerCase()))];
+}
+document.getElementById('copyWordsBtn').onclick=()=>{
+  const words=decodableWords(), list=words.join("\n");
+  const ok=()=>showToast(`Copied ${words.length} decodable word${words.length!==1?"s":""}.`);
+  const fail=()=>showToast("Couldn't copy the list on this browser.", true);
+  const fallback=()=>{
+    const ta=document.createElement('textarea');
+    ta.value=list; ta.style.position='fixed'; ta.style.opacity='0'; ta.style.top='0';
+    document.body.appendChild(ta); ta.select();
+    let done=false; try{ done=document.execCommand('copy'); }catch(e){}
+    ta.remove(); (done?ok:fail)();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(list).then(ok).catch(fallback);
+  else fallback();
+};
 
 /* restore state before the first render. A shared link wins; otherwise reopen
    the last working session saved on this device. */
