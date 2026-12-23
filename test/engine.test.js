@@ -918,6 +918,14 @@ freshKnown();
     !K.has("apos") && !R.has("apos") && Y1.has("apos") && G1.has("apos") && taughtFor("ufli-g1").has("apos") && taughtFor("all").has("apos"));
 }
 
+/* A planner link ticks skills only, and ignores anything it doesn't know. */
+{
+  const { taughtFromHash } = engine;
+  const got = taughtFromHash("#taught=cvc,blend,nope");
+  check("LINK  #taught ticks the known skills", got && got.size === 2 && got.has("cvc") && got.has("blend"));
+  check("LINK  no skills, or none it knows, changes nothing", taughtFromHash("") === null && taughtFromHash("#taught=nope") === null && taughtFromHash("#p=abc") === null);
+}
+
 console.log("\nDecodable Check — engine corpus");
 console.log(line);
 console.log(`  Hard assertions passed: ${pass}`);
