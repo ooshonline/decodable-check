@@ -812,7 +812,7 @@ const TRICKY = new Set(("the a I to is was said you are they of we he she me be 
 // only where the dropped e is the normal reading; the rest are exceptions.
 const DROPPED_E = new RegExp([
   "v$", "c$", "[aiou]z$", "[^aeiou]at$", "creat$", "(clud|lud|trud)$", "(os|rib|iz)$",
-  "[^aeiou](id|am|ag|ad)$", "[aeiou][^aeiou]+is$", "[aiou]k$",
+  "[^aeiou](id|am|ag|ad)$", "[aeiou][^aeiou]+is$", "[^aeiouy][aiou]k$",
   "(accus|excus|confus|amus|refus|abus|infus|defus|perus|advis|despis|revis|devis|surpris|supervis|franchis)$",
   "(comput|disput|commut|pollut|tribut|secut|salut|dilut|refut|invit|ignit|excit|incit|recit|unit|despit)$",
   "(consum|assum|presum|resum|perfum)$", "(complet|compet|delet|deplet)$",
@@ -820,9 +820,9 @@ const DROPPED_E = new RegExp([
   "(postpon|telephon|enthron|conven|interven|combin|confin|inclin|declin|defin|refin|examin|determin|imagin|undermin|outlin)$",
   "(exil|compil|inhal|exhal|escap|shap|scap|secur|figur|procur|endur|matur)$",
   "(requir|inspir|retir|admir|desir|expir|acquir|conspir|perspir|compar|prepar|declar)$",
-  "(chang|arrang|rang|estrang|challeng|reveng|aveng|plung|loung|scroung)$"
+  "(chang|arrang|^rang|derang|estrang|challeng|reveng|aveng|plung|loung|scroung)$"
 ].join("|"));
-const KEPT_SHORT = /(focus|madam|salad|ballad|nomad|murmur|cosmos|zigzag|panic|picnic|traffic|mimic|frolic|havoc|spic|talc|arc)$/;
+const KEPT_SHORT = /(focus|madam|salad|ballad|nomad|murmur|cosmos|zigzag|panic|picnic|traffic|mimic|frolic|havoc|spic|talc|arc|combat|wombat|acrobat|gram)$/;
 
 // Inflection spellings that LOOK like a hidden silent e but aren't: buses/gases
 // are bus+es / gas+es (short vowel), and "during" is not dure+ing.
@@ -1083,7 +1083,7 @@ function analyseWord(raw, taught){
   if(me && (core.endsWith("the") || !VOWELS.has(core[core.length-2]))){ magicE = true; body = core.slice(0,-1); }
   // A vowel team already says the long sound (house, cheese, noise, goose), so
   // the final e is silent but is not a magic e to be taught.
-  if(magicE && /(ou|oi|ee|ea|oo|ai|oa|au|ie)[bcdfghjklmnpqrstvwxyz]e$/.test(core)) magicE = false;
+  if(magicE && /(ou|oi|ee|ea|oo|ai|oa|au|ie)[bcdfghjklmnpqrstvwxyz]e$/.test(core) && !/create$/.test(core)) magicE = false;
   // y-e split digraph (type, style, byte, rhyme, enzyme): a medial vowel y —
   // one sitting between two consonants, see "Medial y" below — takes a silent
   // final e exactly like i-e does, giving /ī/. Requiring a CONSONANT before the
@@ -1314,7 +1314,7 @@ function analyseWord(raw, taught){
     av.part.skill = av.skill; need.add(av.skill);
     if(!parts.some(p=>p.skill===av.was)) need.delete(av.was);
     if(av.rctrl) need.add("rctrl");
-    if(av.single) magicE = false;     // glove, above: the final e isn't a magic e
+    if(av.single && av.part.g!=="g") magicE = false;   // gene keeps its magic e     // glove, above: the final e isn't a magic e
     if(!hint){ hint = av.hint; hintSkill = av.skill; }
   }
 
@@ -1391,8 +1391,8 @@ function analyseWord(raw, taught){
    magic-e. Each half is analysed on its own and the needs are added together. */
 const E_SUFFIX = /^((?:[a-z]*[^aeiou]|qu)?[aiou](?:th|[bcdfgklmnpstvz])e)(ly|ty|ment|ful|less|ness)(s?)$/;
 const SUFFIX_NEEDS = {ly:["team"], ty:["team"], ment:["blend"], ful:[], less:["double"], ness:["double"]};
-const E_COMPOUND = new RegExp("^(home|base|safe|fire|life|side|time|game|lake|gate|shoe|note|name|cake|nose|place|space|snake|some)" +
-  "(work|works|ball|room|made|sick|land|town|time|times|line|man|men|boat|way|ways|wood|fly|flies|board|less|coming|place|table|yard)$");
+const E_COMPOUND = new RegExp("^(wild|home|base|safe|fire|life|side|time|game|lake|gate|shoe|note|name|cake|nose|place|space|snake|some)" +
+  "(life|work|works|ball|room|made|sick|land|town|time|times|line|man|men|boat|way|ways|wood|fly|flies|board|less|coming|place|table|yard)$");
 function joinedParts(word, taught){
   let halves = null, extra = [], tail = "";
   let m = word.match(E_COMPOUND);
@@ -1507,7 +1507,7 @@ const ALT_VOWEL = [
   ["ea", "/ĕ/ (head, bread)", "head heads ahead forehead bread dead deaf death breath health healthy " +
     "wealth wealthy sweat sweater sweaty threat thread spread instead ready already steady heavy " +
     "heavier heaviest heaven weather feather leather meant dreamt pleasant pleasure measure " +
-    "treasure breakfast meadow jealous"],
+    "treasure breakfast meadow jealous breast breasts"],
   ["ea", "/ā/ (great, break)", "great greater greatest break steak"],
   ["ear", "/air/ (bear, wear)", "bear pear wear swear"],
   ["ear", "/er/ (learn, earth)", "learn earn earth early earlier earliest heard search pearl yearn"],
@@ -1516,7 +1516,7 @@ const ALT_VOWEL = [
   ["ou", "/ō/ (shoulder, soul)", "shoulder boulder soul mould poultry"],
   ["ou", "/or/ (four, pour)", "four fourth fourteen pour course court source mourn"],
   ["ou", "/er/ (journey)", "journey journal"],
-  ["oo", "/ŭ/ (blood, flood)", "blood flood"],
+  ["oo", "/ŭ/ (blood, flood)", "blood bloody flood"],
   ["oo", "/or/ (door, floor)", "door floor poor indoor indoors outdoor outdoors"],
   ["ie", "/ē/ (chief, field)", "chief field thief piece niece shield priest believe achieve " +
     "yield brief grief shriek relief movie movies cookie cookies brownie brownies"],
@@ -1562,6 +1562,8 @@ const ALT_VOWEL = [
   ["u", "/oo/ (push, input)", "push pushes pushed pushing put puts input inputs output ambush ambushed bushel pulpit"],
   ["t", "silent (whistle)", "whistle whistling rustle rustling bustle bustling hustle hustling chestnut chestnuts"],
   ["i", "/ī/ (whilst)", "whilst"],
+  ["o", "/er/ (colonel)", "colonel colonels"],
+  ["ie", "/oo/ or /ef/ (lieutenant)", "lieutenant lieutenants"],
   ["a", "/ŏ/ (quad)", "quad quads quash"],
   ["o", "/ō/ (swollen)", "swollen ohm"],
   ["u", "/oo/ (full, butcher)", "fullest fuller bullish bullock butch"],
