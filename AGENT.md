@@ -214,6 +214,23 @@ The original roadmap 1–4 is **done**, plus two extras. On `main`:
     it/that/he/she/what/there/here/who/where/how/when/why. Sam's (possessive) and 'd (would/had) are never
     expanded. The swap also matches a curly apostrophe in the text. (PR #59, -ve/-se, was still open that night.)
 
+29. **a = /or/ after w, and a few stragglers (2026-12-16 PR):** a scan of ~900 early-reader words found war/warm/warn/
+    ward/swarm/dwarf (and warmed, award, reward, forward, toward) green for SoR K / UK Reception: the a after w before
+    r says /or/, not /wă/. Now `alt` + `rctrl` via a closed `ALT_VOWEL` list. Also `wad` (/ŏ/), `aghast` (medial gh
+    = /g/, h silent; still needs `syll`), `czar/czech` (silent c), `chasm` (`ch` = /k/, adv) and `chiffon/chauffeur`
+    (ch = /sh/). Left alone: schwa words (panda, extra), `gem` (locked), Xmas.
+
+30. **Finishing pass (2026-12-23 PR, Kyle: "finish development").** Every common English word was compared with the CMU
+    pronunciation dictionary. Fixed: silent e dropped before -ed/-ing on longer words (included, described,
+    completed; `DROPPED_E`), silent e inside likely/safety/statement/homework (`joinedParts`), onset soft g (closed
+    list, so the old locked limitation is gone), -cial/-tial = /sh/, vowelless abbreviations, open two-letter words
+    (hi, pro), house/cheese no longer asking for magic-e, and more `ALT_VOWEL` words. UI: toast injection, stale
+    editor text, share links wiping Known words and overriding later edits, dialog focus, keyboard tooltips,
+    contrast. Roadmap #6: copy decodable words + Wordlist Wonders link.
+
+    **Status: feature complete.** From here, work is bug reports only: fix a mis-scored word when a teacher or Kyle
+    finds one (add it to the list and the corpus). Don't add features or run speculative scans.
+
 ## Product direction — delegated (Kyle, 2026-10-02)
 Kyle has handed **product direction** to the nightly maintainer: what to build, in
 what order, and how phonics edge cases are bucketed are your calls. Record each

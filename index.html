@@ -1,6 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Decodable Check</title>
+<meta name="description" content="Free phonics decodability checker for teachers. Paste a passage, tick the skills your group has been taught, and see which words they can read.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E4572E'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=Andika:wght@400;700&display=swap');
 
@@ -15,8 +17,8 @@
     --accent-ink:#B23A17;
 
     /* semantic highlighter set */
-    --ok-bg:#CBE7CE;      --ok-ink:#2E7D57;   --ok-edge:#A9D6B0;
-    --new-bg:#F6E1B8;     --new-ink:#9A5B00;  --new-edge:#EACB8A;
+    --ok-bg:#CBE7CE;      --ok-ink:#226342;   --ok-edge:#A9D6B0;
+    --new-bg:#F6E1B8;     --new-ink:#855000;  --new-edge:#EACB8A;
     --tricky-bg:#E6DAF3;  --tricky-ink:#6A45A6;--tricky-edge:#D3C0EC;
 
     --shadow:0 1px 2px rgba(34,39,58,.06), 0 8px 24px rgba(34,39,58,.05);
@@ -252,6 +254,14 @@
 
   .mast-actions{display:flex;gap:10px;flex-wrap:wrap}
 
+  .words-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px 14px;
+    border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
+  .words-row[hidden]{display:none}
+  .words-row a{color:inherit;font-weight:600}
+  .words-btn{font:inherit;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);
+    border-radius:999px;padding:5px 13px;cursor:pointer}
+  .words-btn:hover{border-color:var(--accent)}
+
   /* ---- class library modal ---- */
   .modal-overlay{position:fixed;inset:0;z-index:60;background:rgba(24,27,36,.5);
     display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;overflow-y:auto;
@@ -433,8 +443,8 @@
     :root,:root[data-theme="dark"]{
       --paper:#fff; --card:#fff; --ink:#1a1a1a; --ink-soft:#555; --line:#ccc; --line-strong:#bbb;
       --accent:#B23A17; --accent-ink:#B23A17;
-      --ok-bg:#CBE7CE; --ok-ink:#2E7D57; --ok-edge:#A9D6B0;
-      --new-bg:#F6E1B8; --new-ink:#9A5B00; --new-edge:#EACB8A;
+      --ok-bg:#CBE7CE; --ok-ink:#226342; --ok-edge:#A9D6B0;
+      --new-bg:#F6E1B8; --new-ink:#855000; --new-edge:#EACB8A;
       --tricky-bg:#E6DAF3; --tricky-ink:#6A45A6; --tricky-edge:#D3C0EC;
       --shadow:none;
     }
@@ -442,7 +452,7 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{background:#fff}
     .wrap{max-width:100%;padding:0}
-    header.mast,.controls,.tabs,.editor,.tip,#printBtn,.theme-btn,.modal-overlay,.teachnext,.new-pass{display:none!important}
+    header.mast,.controls,.tabs,.editor,.tip,.toast,.words-row,#printBtn,.theme-btn,.modal-overlay,.teachnext,.new-pass{display:none!important}
     .grid{display:block}
     .bench{gap:14px}
     .panel{box-shadow:none;border:1px solid var(--line-strong);break-inside:avoid}
@@ -569,13 +579,17 @@
           </div>
         </div>
         <div class="reader" id="reader"></div>
-        <textarea class="editor" id="editor" spellcheck="false" hidden></textarea>
+        <textarea class="editor" id="editor" spellcheck="false" aria-label="Passage text" hidden></textarea>
         <div class="legend">
           <div class="item"><span class="chip" style="background:var(--ok-bg)"></span>Fully decodable</div>
           <div class="item"><span class="chip" style="background:var(--new-bg)"></span>Needs an untaught skill</div>
           <div class="item"><span class="chip" style="background:var(--tricky-bg)"></span>Tricky / heart word</div>
           <div class="item" id="knownLegend" hidden><span class="chip" style="background:var(--line)"></span>Known / name</div>
-          <div class="item" style="margin-left:auto;font-style:italic">Hover a word to see why</div>
+          <div class="item" style="margin-left:auto;font-style:italic">Hover or tap a word to see why</div>
+        </div>
+        <div class="words-row" id="wordsRow" hidden>
+          <button type="button" class="words-btn" id="copyWordsBtn">Copy decodable words</button>
+          <span>Then make games from this word list in <a href="/wordlist-wonders/" target="_blank" rel="noopener">Wordlist Wonders</a>.</span>
         </div>
       </div>
 
@@ -595,7 +609,7 @@
 </div>
 
 <div class="pupil-sheet" id="pupilSheet" aria-hidden="true"></div>
-<div class="tip" id="tip"></div>
+<div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ---- class library modal ---- -->
@@ -788,8 +802,27 @@ const TRICKY = new Set(("the a I to is was said you are they of we he she me be 
   "have give live love done gone want your our been they're we're I'm don't can't won't " +
   "does goes only both pull full push many any friend people because school through though " +
   "eye once upon these those water father mother brother other another over all " +
-  "oh into onto")
+  "oh into onto Mr Mrs Ms buy says")
   .toLowerCase().split(/\s+/));
+
+// Longer bases that dropped a silent e before -ed/-ing (included, described,
+// completed, changed, managed). Without it "includ" read as short vowels: a
+// false green. Stressed short vowels double their consonant (admitted), but
+// unstressed ones don't (visited, opened), so each spelling family is listed
+// only where the dropped e is the normal reading; the rest are exceptions.
+const DROPPED_E = new RegExp([
+  "v$", "c$", "[aiou]z$", "[^aeiou]at$", "creat$", "(clud|lud|trud)$", "(os|rib|iz)$",
+  "[^aeiou](id|am|ag|ad)$", "[aeiou][^aeiou]+is$", "[^aeiouy][aiou]k$",
+  "(accus|excus|confus|amus|refus|abus|infus|defus|perus|advis|despis|revis|devis|surpris|supervis|franchis)$",
+  "(comput|disput|commut|pollut|tribut|secut|salut|dilut|refut|invit|ignit|excit|incit|recit|unit|despit)$",
+  "(consum|assum|presum|resum|perfum)$", "(complet|compet|delet|deplet)$",
+  "(explod|encod|erod|corrod|promot|devot|denot|connot)$",
+  "(postpon|telephon|enthron|conven|interven|combin|confin|inclin|declin|defin|refin|examin|determin|imagin|undermin|outlin)$",
+  "(exil|compil|inhal|exhal|escap|shap|scap|secur|figur|procur|endur|matur)$",
+  "(requir|inspir|retir|admir|desir|expir|acquir|conspir|perspir|compar|prepar|declar)$",
+  "(chang|arrang|^rang|derang|estrang|challeng|reveng|aveng|plung|loung|scroung)$"
+].join("|"));
+const KEPT_SHORT = /(focus|madam|salad|ballad|nomad|murmur|cosmos|zigzag|panic|picnic|traffic|mimic|frolic|havoc|spic|talc|arc|combat|wombat|acrobat|gram)$/;
 
 // Inflection spellings that LOOK like a hidden silent e but aren't: buses/gases
 // are bus+es / gas+es (short vowel), and "during" is not dure+ing.
@@ -899,6 +932,8 @@ function analyseWord(raw, taught){
     return {cat:missing.length?"new":"ok", need:["alt"], missing, magicE:false, ending:"",
       parts:[{g:word, skill:"alt"}], hint:`"${raw}" has an accented letter: a loan word with its own sound (café, naïve)`, hintSkill:"alt"};
   }
+  const joined = joinedParts(word, taught);
+  if(joined) return joined;
   const hi = heartInflection(word);
   if(hi){
     const label = `"${hi.base}" is a heart word`;
@@ -1001,7 +1036,8 @@ function analyseWord(raw, taught){
          || /(dg|[nr]c|[rl]g)$/.test(core)
          || /[bcdfghjklmnpqrtwxz]v$/.test(core)       // solved, curved, serving (no base ends in a bare v)
          || /.tur$/.test(core)                       // pictured, capturing (-ture)
-         || (ending==="ed" && /[bcdfgkptz]l$/.test(core))) base = core+"e";
+         || (ending==="ed" && /[bcdfgkptz]l$/.test(core))
+         || DROPPED_E.test(core) && !KEPT_SHORT.test(core)) base = core+"e";
     // th is one consonant but two letters, so the test above misses it: bathing/bathed
     // (bathe), lathed, tithed, clothed (clothe) were short-vowel words, a false green.
     // A closed list: "clothing" is cloth + ing (short o) and stays as it is.
@@ -1045,11 +1081,14 @@ function analyseWord(raw, taught){
   // sound, so its final e is magic, not a second syllable.
   const me = core.match(/^(.*[aeiou](?:th|[bcdfghjklmnpqrstvwxyz]))e$/);
   if(me && (core.endsWith("the") || !VOWELS.has(core[core.length-2]))){ magicE = true; body = core.slice(0,-1); }
+  // A vowel team already says the long sound (house, cheese, noise, goose), so
+  // the final e is silent but is not a magic e to be taught.
+  if(magicE && /(ou|oi|ee|ea|oo|ai|oa|au|ie)[bcdfghjklmnpqrstvwxyz]e$/.test(core) && !/create$/.test(core)) magicE = false;
   // y-e split digraph (type, style, byte, rhyme, enzyme): a medial vowel y —
   // one sitting between two consonants, see "Medial y" below — takes a silent
   // final e exactly like i-e does, giving /ī/. Requiring a CONSONANT before the
   // y keeps the vowel teams (ay/oy/ey + cons + e) out of this path.
-  else if(/[bcdfghjklmnpqrstvwxz]y[bcdfghjklmnpqrstvwxz]e$/.test(core)){ magicE = true; body = core.slice(0,-1); }
+  else if(!me && /[bcdfghjklmnpqrstvwxz]y[bcdfghjklmnpqrstvwxz]e$/.test(core)){ magicE = true; body = core.slice(0,-1); }
   // Consonant + "ye" at the end (bye, dye, rye, lye, goodbye): the y is the
   // vowel /ī/ and the e is silent, the same pattern as i-e with no consonant
   // between. The old path read y as a consonant and e as a short vowel, so
@@ -1083,7 +1122,8 @@ function analyseWord(raw, taught){
   // from the sounds (it makes no sound and is not a magic e: the vowel stays
   // short) and the word needs `alt`, an alternative spelling to know by sight.
   let silentVSe = false;
-  if(!magicE && !softGe && core.length>=4 && /[bcdfghjklmnpqrtwxz][vs]e$/.test(core) &&
+  if(!magicE && !softGe && core.length>=4 && body===core &&
+     /([bcdfghjklmnpqrtwxz][vs]e|tte|nne|sse|ffe|nze|nde|mme|rre|tze)$/.test(core) &&
      /[aeiouy]/.test(core.slice(0,-2))){
     silentVSe = true; body = core.slice(0,-1);
   }
@@ -1274,10 +1314,17 @@ function analyseWord(raw, taught){
     av.part.skill = av.skill; need.add(av.skill);
     if(!parts.some(p=>p.skill===av.was)) need.delete(av.was);
     if(av.rctrl) need.add("rctrl");
-    if(av.single) magicE = false;     // glove, above: the final e isn't a magic e
+    if(av.single && av.part.g!=="g") magicE = false;   // gene keeps its magic e     // glove, above: the final e isn't a magic e
     if(!hint){ hint = av.hint; hintSkill = av.skill; }
   }
 
+  // A short word ending in its only vowel (hi, pro, yo) says the long sound,
+  // an open syllable. The common ones (go, no, he, we) are heart words already.
+  if(!magicE && /^[bcdfghjklmnpqrstvwxyz]+[eio]$/.test(word)){
+    const p = parts[parts.length-1];
+    if(p && p.skill==="cvc"){ p.skill = "open"; need.add("open");
+      if(!hint){ hint = `the ${p.g} ends the word, so it says its name (open syllable)`; hintSkill = "open"; } }
+  }
   const syl = scanSyllables(parts, word);
   // a vowel known to say another sound (mon·ey, cov·er) isn't an open syllable
   syl.open = syl.open.filter(k=>parts[k].skill!=="alt");
@@ -1307,13 +1354,21 @@ function analyseWord(raw, taught){
   if(eiPart && !hint){
     hint = `the ei in "${raw}" is one vowel sound: /ay/ (vein, beige) or /ee/ (ceiling, seize)`; hintSkill = "alt";
   }
+  // No vowel letter at all (tv, st, km): an abbreviation, read by letter names
+  // or as the word it stands for. Sounded out it looked like CVC or a blend.
+  if(/^[bcdfghjklmnpqrstvwxz]+$/.test(word) && !need.has("alt")){
+    need.add("alt");
+    if(!hint){ hint = `"${raw}" has no vowel: an abbreviation or letter names, not a word to sound out`; hintSkill = "alt"; }
+    for(const p of parts) p.skill = "alt";
+    for(const sk of ["blend","digraph","double"]) need.delete(sk);
+  }
   const advHint = silentHint || ghHint ||
     (ture ? `"ture" in "${raw}" is read as one chunk, /cher/ (picture, nature)` : "") ||
     (chK && parts.some(p=>p.g==="ch") ? `the ch in "${raw}" says /k/ (Christmas, echo)` : "");
   if(advHint){ hint = advHint; hintSkill = "adv"; }
 
   const pairs = scanConsonantPairs(parts);
-  if(pairs.blend) need.add("blend");
+  if(pairs.blend && !/^[bcdfghjklmnpqrstvwxz]+$/.test(word)) need.add("blend");
   if(pairs.split || syl.multi) need.add("syll");
   if(consLe){ need.add("adv"); parts.push({g:leChunk, skill:"adv"}); }
   if(silentVSe){
@@ -1327,6 +1382,39 @@ function analyseWord(raw, taught){
   const missing = [...need].filter(s=>!taught.has(s));
   const cat = missing.length ? "new" : "ok";
   return {cat, need:[...need], missing, magicE, ending, parts, hint, hintSkill};
+}
+
+/* ---------- words built from two parts that keep a silent e ----------
+   likely, safety, statement, hopeful, homework, baseball: the e in the middle
+   is as silent as it is in like or home. Read straight through it was sounded
+   as an extra short vowel, so these were green for groups never taught
+   magic-e. Each half is analysed on its own and the needs are added together. */
+const E_SUFFIX = /^((?:[a-z]*[^aeiou]|qu)?[aiou](?:th|[bcdfgklmnpstvz])e)(ly|ty|ment|ful|less|ness)(s?)$/;
+const SUFFIX_NEEDS = {ly:["team"], ty:["team"], ment:["blend"], ful:[], less:["double"], ness:["double"]};
+const E_COMPOUND = new RegExp("^(wild|home|base|safe|fire|life|side|time|game|lake|gate|shoe|note|name|cake|nose|place|space|snake|some)" +
+  "(life|work|works|ball|room|made|sick|land|town|time|times|line|man|men|boat|way|ways|wood|fly|flies|board|less|coming|place|table|yard)$");
+function joinedParts(word, taught){
+  let halves = null, extra = [], tail = "";
+  let m = word.match(E_COMPOUND);
+  if(m) halves = [m[1], m[2]];
+  else if((m = word.match(E_SUFFIX))){
+    halves = [m[1]]; extra = SUFFIX_NEEDS[m[2]]; tail = m[2] + m[3];
+  }
+  if(!halves) return null;
+  const res = halves.map(h=>analyseWord(h, taught));
+  // a suffix only counts when the stem really is a magic-e word
+  if(tail && !res[0].magicE) return null;
+  const need = new Set(["syll", ...extra]);
+  if(m[3] === "s" && tail) need.add("endings");
+  const parts = [];
+  res.forEach((r,i)=>{
+    (r.need||[]).forEach(n=>need.add(n));
+    parts.push(...(r.parts || [{g:halves[i], skill:"cvc"}]));
+  });
+  if(tail) parts.push({g:tail, skill: extra[0] || "syll"});
+  const missing = [...need].filter(n=>!taught.has(n));
+  return {cat:missing.length?"new":"ok", need:[...need], missing, magicE:res.some(r=>r.magicE), ending:"", parts,
+    hint:`"${halves[0]}" keeps its silent e inside "${word}"`, hintSkill:"magice"};
 }
 
 /* ---------- long vowels in closed syllables ----------
@@ -1362,7 +1450,8 @@ const SILENT_ONE = new Map([["hour",0],["honest",0],["honesty",0],["honour",0],[
   ["heir",0],["island",1],["isle",1]]);
 // ch = /k/ beyond the rule-based chr- / chl- (Christmas, chrome, chlorine)
 const CH_K = new Set(("ache echo anchor stomach chorus chord chemist chemistry chemical " +
-  "character orchestra mechanic monarch chaos scheme schedule").split(" "));
+  "character orchestra mechanic monarch chaos chasm scheme schedule " +
+  "tech techno technical technology ache aches chem mach loch").split(" "));
 // -mber words whose b IS silent (climb + er); every other mb between vowels is sounded
 const MB_SILENT = /^(climb|plumb|bomb|comb|thumb|lamb)(er|ers)$/;
 // the part that covers letter `at` of the word
@@ -1418,7 +1507,7 @@ const ALT_VOWEL = [
   ["ea", "/ĕ/ (head, bread)", "head heads ahead forehead bread dead deaf death breath health healthy " +
     "wealth wealthy sweat sweater sweaty threat thread spread instead ready already steady heavy " +
     "heavier heaviest heaven weather feather leather meant dreamt pleasant pleasure measure " +
-    "treasure breakfast meadow jealous"],
+    "treasure breakfast meadow jealous breast breasts"],
   ["ea", "/ā/ (great, break)", "great greater greatest break steak"],
   ["ear", "/air/ (bear, wear)", "bear pear wear swear"],
   ["ear", "/er/ (learn, earth)", "learn earn earth early earlier earliest heard search pearl yearn"],
@@ -1427,18 +1516,65 @@ const ALT_VOWEL = [
   ["ou", "/ō/ (shoulder, soul)", "shoulder boulder soul mould poultry"],
   ["ou", "/or/ (four, pour)", "four fourth fourteen pour course court source mourn"],
   ["ou", "/er/ (journey)", "journey journal"],
-  ["oo", "/ŭ/ (blood, flood)", "blood flood"],
+  ["oo", "/ŭ/ (blood, flood)", "blood bloody flood"],
   ["oo", "/or/ (door, floor)", "door floor poor indoor indoors outdoor outdoors"],
   ["ie", "/ē/ (chief, field)", "chief field thief piece niece shield priest believe achieve " +
     "yield brief grief shriek relief movie movies cookie cookies brownie brownies"],
   ["ey", "/ā/ (grey, obey)", "grey obey prey"],
   ["o", "/ŭ/ (son, month)", "son won ton front month monkey honey money wonder wonderful monday " +
     "nothing among above glove shove oven dozen cover govern onion comfort compass sponge smother"],
-  ["a", "/ŏ/ (wash, swan)", "wash watch wasp swan swap swamp swat wand wander wallet waddle " +
+  ["a", "/ŏ/ (wash, swan)", "wash watch wasp wad wads swan swap swamp swat wand wander wallet waddle " +
     "wallow swallow squash squat squad squabble quality quantity"],
   ["o", "/oo/ (wolf, woman)", "wolf wolves woman"],
   ["u", "/oo/ (bull, bush)", "bull bully bullet bulldog bush bushy pudding puss pussy pulley " +
     "pullet cushion butcher"],
+  // a after w before r says /or/ (war, warm, swarm, dwarf): the "wa" grapheme + r was read as /wă/ + r
+  // 2026-12-23: dictionary sweep (every common word compared with a pronunciation dictionary)
+  ["g", "/j/ (gem, giant)", "gem gems gel gels gin gene genes germ germs gist gent gents giant giants giraffe giraffes " +
+    "ginger gently general genius genie gentleman gesture gigantic gymnast magic magical magician tragic logic digit digital " +
+    "engine engines engineer engineers angel angels angelic danger dangers dangerous stranger strangers " +
+    "legend legends region regions religion religious energy agent agents urgent original origin imagine imagined " +
+    "vegetable vegetables oxygen margin rigid frigid agile fragile engine gerbil gypsy"],
+  ["u", "silent (guy)", "guy guys buyer buyers"],
+  ["ai", "/ĕ/ (again)", "again against"],
+  ["a", "/ĕ/ (anything)", "anything anyone anybody anyway anywhere anymore anyhow"],
+  ["o", "/ŭ/ (some, become)", "something someone sometime sometimes somebody somehow somewhat somewhere " +
+    "become becomes becoming upcoming incoming income outcome overcome welcome welcomed lovely loving lovable " +
+    "company companies monk monks stomach london done undone once"],
+  ["o", "/ĭ/ (women)", "women"],
+  ["e", "/ĭ/ (english)", "english england"],
+  ["o", "/ō/ (gross, control)", "gross control controls controlled controlling enroll"],
+  ["u", "/oo/ (truth, flu)", "truth truths truthful ruth flu"],
+  ["i", "/ī/ (ninth)", "ninth"],
+  ["a", "/aw/ (bald, waltz)", "bald waltz"],
+  ["ie", "/yoo/ (view)", "view views viewed review reviews reviewed preview interview interviews"],
+  ["ea", "/yoo/ (beauty)", "beauty beautiful beautifully"],
+  ["ear", "/ar/ (heart)", "heart hearts hearth hearty"],
+  ["ou", "/or/ (tour)", "tour tours toured tourist tourists tournament"],
+  ["oa", "/or/ (board, broad)", "board boards aboard abroad broad cupboard keyboard"],
+  ["i", "/y/ (million)", "million millions billion billions trillion opinion opinions union unions"],
+  ["s", "/zh/ (usual)", "usual usually unusual visual visually casual casually"],
+  ["w", "silent (sword)", "sword swords answer answers answered answering"],
+  ["l", "silent (salmon)", "salmon almond almonds lincoln"],
+  ["i", "/ī/ (finding)", "findings wildlife childish childhood windward"],
+  ["o", "/ō/ (clothing)", "clothing holdings"],
+  ["a", "/ā/ (sacred)", "sacred hatred"],
+  ["u", "/oo/ (push, input)", "push pushes pushed pushing put puts input inputs output ambush ambushed bushel pulpit"],
+  ["t", "silent (whistle)", "whistle whistling rustle rustling bustle bustling hustle hustling chestnut chestnuts"],
+  ["i", "/ī/ (whilst)", "whilst"],
+  ["o", "/er/ (colonel)", "colonel colonels"],
+  ["ie", "/oo/ or /ef/ (lieutenant)", "lieutenant lieutenants"],
+  ["a", "/ŏ/ (quad)", "quad quads quash"],
+  ["o", "/ō/ (swollen)", "swollen ohm"],
+  ["u", "/oo/ (full, butcher)", "fullest fuller bullish bullock butch"],
+  ["r", "/er/ (acre, centre)", "acre acres metre metres centre centres litre litres fibre theatre spectre sabre lustre ogre massacre"],
+  ["ch", "/sh/ (chic)", "chic cache cliche niche"],
+  ["qu", "/k/ (clique)", "clique pique"],
+  ["a", "/or/ (war, warm)", "war wars warm warmer warmest warmth warmed warming warn warned warning warnings " +
+    "ward wards warden wardens warlord warp warped wart warts swarm swarms swarmed dwarf dwarfs dwarves " +
+    "thwart thwarted award awards awarded reward rewards rewarded forward backward backwards toward towards"],
+  ["h", "silent (aghast)", "aghast"],
+  ["c", "silent (czar, czech)", "czar czars czech"],
   ["a", "/aw/ (salt, halt)", "salt malt halt false also almost always altar alter"],
   ["or", "/er/ (word, work)", "word work world worm worth worse worst worship worthy"],
   // o + consonant + silent e that says /oo/, not long o (move, lose): the final e isn't a magic e
@@ -1453,7 +1589,7 @@ const ALT_VOWEL = [
   ["ue", "/ĕ/ (guess, guest)", "guess guest guests"],
   ["u", "silent (guard, guarantee)", "guard guardian guarantee"],
   ["ss", "/sh/ (issue, tissue)", "issue tissue"],
-  ["ch", "/sh/ (machine, chef)", "machine chef chute parachute brochure"],
+  ["ch", "/sh/ (machine, chef)", "machine chef chute parachute brochure chiffon chauffeur"],
   // loan words (2026-10-28): a final i that says /ē/, a final a that says /ah/, a French -et
   // that says /ā/ with a silent t, and zz = /ts/. Each sounded out is a plain CVC / blend word
   ["i", "/ē/ (ski, taxi)", "ski skis taxi taxis spaghetti confetti safari broccoli salami khaki"],
@@ -1515,11 +1651,18 @@ function altVowels(whole, parts, word){
     // an r sound (bear, learn, four, door, journey) is still an r-controlled
     // vowel: the child needs that skill AND the alternative spelling.
     // The a of wash/swan sits inside the "wa" grapheme.
-    if(p && (p.g===e.g || (e.g==="a" && p.g==="wa"))) out.push({part:p, was:p.skill, skill:"alt",
+    if(p && (p.g===e.g || (e.g==="a" && p.g==="wa") || (e.g==="g" && p.g==="ng"))) out.push({part:p, was:p.skill, skill:"alt",
       rctrl:/r\/$/.test(e.sound), single:e.g.length===1,
       hint: e.sound==="silent" ? `the ${e.g} in "${key}" is silent (${e.ex})`
         : e.sound==="none" ? `"${key}" is a sound word with no vowel (${e.ex}): children learn it by sight`
         : `the ${e.g} in "${key}" says ${e.sound}, not ${/[aeiou]/.test(e.g[0]) ? "its first sound" : "its usual sound"} (${e.ex})`});
+  }
+  // -cial / -tial / -cious / -tient: the ci or ti says /sh/ (special, partial)
+  const sh = whole.match(/[aeiouy][a-z]*?((?:ci|ti)(?=(?:al|an|ous|ent|ence)(?:ly|s)?$))/);
+  if(sh){
+    const p = partAt(parts, sh.index + sh[0].length - 2);
+    if(p) out.push({part:p, was:p.skill, skill:"adv",
+      hint:`the ${sh[1]} in "${whole}" says /sh/ (special, partial)`});
   }
   if(/[aeiouy][^aeiou]*ous$/.test(whole)){
     const p = partAt(parts, whole.length-3);
@@ -2699,6 +2842,8 @@ function render(){
       span.className = "w "+res.cat;
       span.textContent = tok;
       span.dataset.info = buildInfo(tok,res);
+      if(res.cat!=="ok") span.tabIndex = 0;   // keyboard users can hear/see the reason
+      span.setAttribute("aria-describedby","tip");
       reader.appendChild(span);
       if(res.cat==="ok")ok++;
       else if(res.cat==="new"){ nw++; if(!amber.has(tok.toLowerCase())) amber.set(tok.toLowerCase(), res.missing); }
@@ -2709,6 +2854,7 @@ function render(){
     }
   }
   updateScore(ok,nw,tr,kn);
+  document.getElementById('wordsRow').hidden = !ok;
   buildFixit(amber);
   buildTeachNext(amber);
   buildTeachPlan(amber);
@@ -2917,7 +3063,7 @@ function applySwap(from, to){
 }
 
 /* tooltip */
-reader.addEventListener('mouseover',e=>{
+function showTip(e){
   const el=e.target.closest('.w'); if(!el)return;
   const raw=el.dataset.info; const [tag,msg]=raw.split("|");
   const label = tag==="OK"?"Decodable":tag==="TRICKY"?"Tricky word":tag==="KNOWN"?"Known word":"Not yet";
@@ -2928,8 +3074,11 @@ reader.addEventListener('mouseover',e=>{
   x=Math.max(8,Math.min(x,innerWidth-tip.offsetWidth-8));
   let y=r.top-tip.offsetHeight-8; if(y<8)y=r.bottom+8;
   tip.style.left=x+"px"; tip.style.top=y+"px";
-});
+}
+reader.addEventListener('mouseover',showTip);
+reader.addEventListener('focusin',showTip);
 reader.addEventListener('mouseout',e=>{ if(e.target.closest('.w')) tip.classList.remove('show'); });
+reader.addEventListener('focusout',()=>tip.classList.remove('show'));
 
 /* ---------- controls ---------- */
 const skillList=document.getElementById('skillList');
@@ -2966,7 +3115,7 @@ const knownChips = document.getElementById('knownChips');
 const knownCount = document.getElementById('knownCount');
 
 function addKnown(str){
-  const words = (String(str).toLowerCase().match(/[a-z']+/g) || []);
+  const words = (String(str).toLowerCase().replace(/[\u2018\u2019]/g,"'").match(/[a-z\u00C0-\u024F']+/g) || []);
   let added=false;
   words.forEach(w=>{ if(w && !known.has(w)){ known.add(w); added=true; } });
   if(added){ persistKnown(); renderKnown(); render(); }
@@ -3029,9 +3178,13 @@ function showEdit(on){
   reader.hidden=on; editor.hidden=!on;
   if(on){editor.value=text; editor.focus();}
 }
-tabView.onclick=()=>{ text=editor.value||text; render(); showEdit(false); };
+// only read the box while it is open: a swap, Load or new passage since then is newer
+tabView.onclick=()=>{ if(!editor.hidden) text=editor.value; render(); showEdit(false); };
 tabEdit.onclick=()=>showEdit(true);
 editor.addEventListener('input',()=>{ text=editor.value; syncNewPassBtn(); schedulePersist(); });
+window.addEventListener('pagehide',()=>persistSession());   // don't lose the last keystrokes
+// a share link pasted into an already-open tab
+window.addEventListener('hashchange',()=>{ if(/[#&]p=/.test(location.hash)) location.reload(); });
 
 /* ---------- theme toggle ---------- */
 const root=document.documentElement;
@@ -3102,7 +3255,9 @@ let toastTimer=null;
 function showToast(msg, warn){
   clearTimeout(toastTimer);
   toast.className = "toast"+(warn?" warn":"");
-  toast.innerHTML = `<span class="tk" aria-hidden="true">${warn?"⚠":"✓"}</span><span>${msg}</span>`;
+  // msg can quote teacher or imported text (theme names), so it is set as text
+  toast.innerHTML = `<span class="tk" aria-hidden="true">${warn?"⚠":"✓"}</span><span></span>`;
+  toast.lastElementChild.textContent = msg;
   // force reflow so re-triggering restarts the transition
   void toast.offsetWidth;
   toast.classList.add('show');
@@ -3130,8 +3285,6 @@ function shareURL(){
 
 function copyShareLink(){
   const url=shareURL();
-  // keep the address bar in sync so the link is copyable even if the API fails
-  try{ history.replaceState(null,"","#p="+encodeState()); }catch(e){}
   const ok=()=>showToast("Link copied — opens this exact passage and skill set.");
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(ok).catch(()=>fallbackCopy(url,ok));
@@ -3148,9 +3301,29 @@ function fallbackCopy(url,ok){
     document.body.removeChild(ta);
     if(done){ ok(); return; }
   }catch(e){/* fall through */}
+  try{ history.replaceState(null,"",url); }catch(e){}
   showToast("Couldn't auto-copy — the link is now in your address bar to copy.", true);
 }
 document.getElementById('shareBtn').onclick=copyShareLink;
+
+/* the green words, once each, one per line: a practice list to paste elsewhere */
+function decodableWords(){
+  return [...new Set([...reader.querySelectorAll('.w.ok')].map(el=>el.textContent.toLowerCase()))];
+}
+document.getElementById('copyWordsBtn').onclick=()=>{
+  const words=decodableWords(), list=words.join("\n");
+  const ok=()=>showToast(`Copied ${words.length} decodable word${words.length!==1?"s":""}.`);
+  const fail=()=>showToast("Couldn't copy the list on this browser.", true);
+  const fallback=()=>{
+    const ta=document.createElement('textarea');
+    ta.value=list; ta.style.position='fixed'; ta.style.opacity='0'; ta.style.top='0';
+    document.body.appendChild(ta); ta.select();
+    let done=false; try{ done=document.execCommand('copy'); }catch(e){}
+    ta.remove(); (done?ok:fail)();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(list).then(ok).catch(fallback);
+  else fallback();
+};
 
 /* restore state before the first render. A shared link wins; otherwise reopen
    the last working session saved on this device. */
@@ -3163,7 +3336,7 @@ function restoreFromHash(){
   text=o.t;
   taught=new Set(upgradeSkills(o.s, o.v).filter(id=>valid.has(id)));
   if(Array.isArray(o.k)){
-    known=new Set(o.k.filter(x=>typeof x==="string" && /^[a-z']+$/.test(x)));
+    o.k.filter(x=>typeof x==="string" && /^[a-z\u00C0-\u024F']+$/.test(x)).forEach(w=>known.add(w));
     persistKnown();                 // adopt the shared set so it sticks in this browser
   }
   return true;
@@ -3178,6 +3351,8 @@ function restoreFromSession(){
 }
 (function restoreState(){
   if(!restoreFromHash()) restoreFromSession();   // hash takes precedence over the saved session
+  // once opened, drop the link from the address bar so a reload keeps later edits
+  else{ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
   skillList.querySelectorAll('input').forEach(i=>i.checked=taught.has(i.dataset.id));
   syncPresetFromTaught();
 })();
@@ -3195,7 +3370,7 @@ function loadLibrary(){
     const raw = localStorage.getItem(LIB_KEY);
     if(!raw) return [];
     const data = JSON.parse(raw);
-    return Array.isArray(data.items) ? data.items.map(upgradeLibItem) : [];
+    return Array.isArray(data.items) ? data.items.filter(i=>i && typeof i.text==="string").map(upgradeLibItem) : [];
   }catch(e){ return []; }               // private mode / corrupt store -> empty
 }
 function upgradeLibItem(it){
@@ -3265,12 +3440,34 @@ function openLibrary(){
     : "Nothing to save yet";
   saveBtn.disabled = !text.trim();
   renderLibrary();
-  libOverlay.hidden = false;
-  requestAnimationFrame(()=>libOverlay.classList.add('open'));
+  showModal(libOverlay);
   saveTitle.focus(); saveTitle.select();
 }
+/* Dialogs: visible before we focus into them (a hidden element can't take
+   focus), Tab stays inside, and focus goes back to the button that opened it. */
+let modalOpener = null;
+function showModal(overlay){
+  modalOpener = document.activeElement;
+  overlay.hidden = false;
+  void overlay.offsetWidth;
+  overlay.classList.add('open');
+}
+function leaveModal(){ if(modalOpener && modalOpener.focus) modalOpener.focus(); modalOpener = null; }
+document.addEventListener('keydown', e=>{
+  if(e.key!=="Tab") return;
+  const open = document.querySelector('.modal-overlay.open');
+  if(!open) return;
+  const els = [...open.querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')]
+    .filter(el=>!el.disabled && el.offsetParent!==null);
+  if(!els.length) return;
+  const first=els[0], last=els[els.length-1], at=document.activeElement;
+  if(!open.contains(at) || (e.shiftKey ? at===first : at===last)){
+    e.preventDefault(); (e.shiftKey ? last : first).focus();
+  }
+});
 function closeLibrary(){
   libOverlay.classList.remove('open');
+  leaveModal();
   setTimeout(()=>{ libOverlay.hidden = true; }, 170);
 }
 libBtn.onclick   = openLibrary;
@@ -3367,7 +3564,7 @@ function sanitizeLibItem(raw){
   const skills = Array.isArray(raw.skills) ? upgradeSkills(raw.skills, raw.sv).filter(s=>valid.has(s)) : [];
   const title = (typeof raw.title==="string" && raw.title.trim()) ? raw.title.trim().slice(0,80) : suggestTitle(raw.text);
   const klass = (typeof raw.klass==="string" && raw.klass.trim()) ? raw.klass.trim().slice(0,40) : "Unfiled";
-  const savedAt = Number.isFinite(raw.savedAt) ? raw.savedAt : Date.now();
+  const savedAt = Number.isFinite(raw.savedAt) && !isNaN(new Date(raw.savedAt)) ? raw.savedAt : Date.now();
   const preset = typeof raw.preset==="string" ? raw.preset : "custom";
   const id = (typeof raw.id==="string" && raw.id) ? raw.id
     : (Date.now().toString(36) + Math.random().toString(36).slice(2,6));
@@ -3417,7 +3614,7 @@ function importLibraryData(parsed){
   if(rawKnown){
     rawKnown.forEach(entry=>{
       if(typeof entry!=="string") return;
-      (entry.toLowerCase().match(/[a-z']+/g) || []).forEach(w=>{
+      (entry.toLowerCase().replace(/[\u2018\u2019]/g,"'").match(/[a-z\u00C0-\u024F']+/g) || []).forEach(w=>{
         if(w && !known.has(w)){ known.add(w); knownAdded++; }
       });
     });
@@ -3814,12 +4011,12 @@ function openMaker(){
   if(!editor.hidden){ text = editor.value; render(); showEdit(false); }
   closeThemeEditor();
   renderMakerForm();
-  makerOverlay.hidden = false;
-  requestAnimationFrame(()=>makerOverlay.classList.add('open'));
+  showModal(makerOverlay);
   document.getElementById('mkGo').focus();
 }
 function closeMaker(){
   makerOverlay.classList.remove('open');
+  leaveModal();
   setTimeout(()=>{ makerOverlay.hidden = true; }, 170);
 }
 
