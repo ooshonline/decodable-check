@@ -13,7 +13,10 @@ Decodable Check still deploys to GitHub Pages from `main`
 (https://ooshonline.github.io/decodable-check/), and Kyle's webstore now also serves it at
 **https://ribbitpond.com/decodable-check/** through a Vercel rewrite (the browser only sees
 ribbitpond.com). That's the address teachers get from now on. It stays **completely free: no login, no
-gates, no ads, no analytics, no third-party network calls.** What that means for the code:
+gates, no ads, no third-party analytics, no third-party network calls.** What that means for the code:
+- **One usage count, on purpose (Kyle, 2026-12-23).** `rpBeacon()` posts an event name (never the
+  passage text) to the webstore's own `/api/app-event`, same origin, only on ribbitpond.com, for the
+  Ribbit Pond Analytics page. Keep it and keep it that small; it's the one allowed root-absolute URL.
 - **Relative paths only.** The app runs under a subpath, so never use a root-absolute URL
   (`href="/..."`, `fetch("/...")`). Share links already build from `location.origin + location.pathname`.
   Keep it that way and never hard-code a host.
