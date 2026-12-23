@@ -234,6 +234,11 @@ The original roadmap 1–4 is **done**, plus two extras. On `main`:
     **Status: feature complete.** From here, work is bug reports only: fix a mis-scored word when a teacher or Kyle
     finds one (add it to the list and the corpus). Don't add features or run speculative scans.
 
+31. **Finishing-pass follow-up (2026-12-24 PR, carries #63 and #61):** merged `main` (#62, #64, #65) into the
+    finishing pass; a `#taught=` link now reloads an already-open tab; two-part words listed whole in `E_SPLIT`
+    (side·walk, like·wise, frame·work, skate·board…) and compound plurals (baseballs) read as two words.
+    Still open: `promise`/`promised` ask for magic-e (stricter, not a false green).
+
 ## Product direction — delegated (Kyle, 2026-10-02)
 Kyle has handed **product direction** to the nightly maintainer: what to build, in
 what order, and how phonics edge cases are bucketed are your calls. Record each
