@@ -237,7 +237,13 @@ The original roadmap 1–4 is **done**, plus two extras. On `main`:
 31. **Finishing-pass follow-up (2026-12-24 PR, carries #63 and #61):** merged `main` (#62, #64, #65) into the
     finishing pass; a `#taught=` link now reloads an already-open tab; two-part words listed whole in `E_SPLIT`
     (side·walk, like·wise, frame·work, skate·board…) and compound plurals (baseballs) read as two words.
-    Still open: `promise`/`promised` ask for magic-e (stricter, not a false green).
+    Still open: `promise`/`promised` ask for magic-e (stricter, not a false green) — see 32.
+
+32. **-ise read /iss/ (2026-12-28 PR, closes the open item in 31):** `promise`, `premise` and `practise` asked for
+    magic-e, which was also a false green: a group with magic-e but not `alt` saw them green and would read
+    "prom-ize". `SHORT_ISE` (whole base words only; `compromise` keeps its long i) now gives them `alt` and no
+    magic-e, with a "why" hint, and `promises` matches the other forms. `practice`, `notice` and `office` still
+    ask for magic-e: they already need `alt` (soft c), so that is only stricter, not a false green.
 
 ## Product direction — delegated (Kyle, 2026-10-02)
 Kyle has handed **product direction** to the nightly maintainer: what to build, in
