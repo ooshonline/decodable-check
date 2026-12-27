@@ -657,6 +657,13 @@ const NEEDS_SKILL = [
   ["sugar", "sor-k", ["alt", "open", "rctrl", "syll"]],
   ["dye", "uk-early", ["alt", "magice"]],
   ["vein", "sor-k", ["alt"]],
+  // -ise read /iss/ is not magic-e: these were green for magic-e groups without `alt`
+  ["promise", "sor-g1", ["alt"]],
+  ["promises", "sor-g1", ["alt"]],
+  ["promised", "sor-g1", ["alt"]],
+  ["promising", "sor-g1", ["alt"]],
+  ["premise", "sor-g1", ["alt"]],
+  ["practise", "sor-g1", ["alt"]],
   ["beige", "uk-early", ["alt"]],
   ["wolf", "uk-early", ["alt"]],
   ["ski", "uk-early", ["alt"]],
@@ -907,6 +914,8 @@ const DECODABLE_UNDER = [
   // alternative pronunciations are taught in UK Year 1 / UFLI G1
   ["son", "uk-y1"], ["wash", "uk-y1"], ["money", "uk-y1"], ["work", "ufli-g1"],
   ["swam", "sor-k"], ["wag", "sor-k"], ["dog", "sor-k"],
+  // no magic-e needed for -ise read /iss/; compromise keeps its long i
+  ["promise", "uk-y1"], ["promised", "ufli-g1"], ["practise", "uk-y1"], ["compromise", "sor-g1"],
   ["cat", "cvc"], ["hen", "cvc"], ["sun", "cvc"], ["bell", "cvc"],
   ["cake", "uk-y1"], ["rain", "uk-y1"], ["star", "uk-y1"], ["her", "uk-y1"],
   // medial doubles are decodable as soon as the `double` skill is taught —
@@ -1362,6 +1371,8 @@ const NOT_HEART_INFLECTED = [
    sees the real gap, not just a skill name.
    --------------------------------------------------------------- */
 const HINTS = [
+  ["promise", "alt", "isn't magic-e"],
+  ["promised", "alt", "-ise says /iss/"],
   ["listen", "adv", "the t in \"listen\" is silent"],
   ["often", "adv", "the t in \"often\" is silent"],
   ["sign", "adv", "the g in \"sign\" is silent"],

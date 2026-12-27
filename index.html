@@ -829,6 +829,10 @@ const KEPT_SHORT = /(focus|madam|salad|ballad|nomad|murmur|cosmos|zigzag|panic|p
 const SHORT_SES = new Set(["buses", "gases"]);
 const NO_SILENT_E = new Set(["during"]);
 
+// -ise read /iss/ (see analyseWord). Whole base words only: compromise ends in
+// "promise" but its i is long.
+const SHORT_ISE = new Set(["promise", "premise", "practise"]);
+
 /* ---------- word analysis ---------- */
 /* The heart word under an inflected form, or null: coming -> come + ing,
    lived -> live + d, putting -> put + ing, pushes -> push + es, wants ->
@@ -1128,6 +1132,13 @@ function analyseWord(raw, taught){
     silentVSe = true; body = core.slice(0,-1);
   }
 
+  // promise, premise, practise: the -ise says /iss/, so the final e is silent and
+  // not magic. Asked for as magic-e, these read "prom-ize" and were green for a
+  // group with magic-e but no alternative pronunciations. The core has lost its e
+  // in promises (promis + es), so both spellings are looked up.
+  const iseBase = [core, core+"e"].find(w=>SHORT_ISE.has(w));
+  if(iseBase){ magicE = false; body = iseBase.slice(0,-1); }
+
   const chK = /^ch[rl]/.test(core) || [word, core, core+"e"].some(w=>CH_K.has(w));
   const need = new Set();            // required skills
   const parts = [];                  // {g, skill}
@@ -1374,6 +1385,14 @@ function analyseWord(raw, taught){
   if(silentVSe){
     need.add("alt");
     if(!hint){ hint = `the final e in "${raw}" is silent: no English word ends in v, and -se after a consonant isn't a plural (twelve, tense)`; hintSkill = "alt"; }
+  }
+  if(iseBase){
+    need.add("alt");
+    // the i carries the marker: it is the spelling to look at (-ise as /iss/)
+    const p = partAt(parts, iseBase.length-3);
+    if(p) p.skill = "alt";
+    hint = `the e in "${iseBase}" is silent but the i stays short: -ise says /iss/ here, so it isn't magic-e`;
+    hintSkill = "alt";
   }
   if(magicE) need.add("magice");
   if(ending) need.add("endings");
